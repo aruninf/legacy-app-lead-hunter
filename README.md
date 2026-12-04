@@ -86,6 +86,21 @@ cp SKILL.md AGENTS.md
 
 > `Extract the website, privacy policy, and outreach email for this developer block: [paste Play Store developer info]`
 
+### 4. Find App Links Directly in Terminal (`hunt_apps.py`)
+
+Run this command in your terminal to scan Google Play for 2022–2024 apps or inspect a specific Play Store link:
+
+```bash
+python3 hunt_apps.py --search "Pty Ltd" --country au
+python3 hunt_apps.py --id "https://play.google.com/store/apps/details?id=com.locate2u.android"
+```
+
+![Terminal Hunt Command Output](assets/terminal-hunt-preview.svg)
+
+### 5. Auto-Playing Play Store Walkthrough
+
+<video src="https://github.com/aruninf/legacy-app-lead-hunter/raw/main/Play%20Store%20Guide.mp4" autoplay muted loop playsinline controls width="100%"></video>
+
 ---
 
 ## 3. 4-Person Team Daily Workflow (Zero Overlap)

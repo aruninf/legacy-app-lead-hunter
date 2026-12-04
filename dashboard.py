@@ -25,6 +25,8 @@ DEFAULT_SHEET_ID = "1qtm3df3cuoiliio15QTT60eF9CTN_RqGS5Ue0_UUZCg"
 DEFAULT_SHEET_GID = "121702264"
 SENT_LOG_PATH = Path(".sent_log.json")
 HTML_PATH = Path(__file__).with_name("dashboard.html")
+VIDEO_PATH = Path(__file__).with_name("Play Store Guide.mp4")
+TERMINAL_IMG_PATH = Path(__file__).with_name("assets") / "terminal-hunt-preview.svg"
 
 
 def get_sheet_urls() -> tuple[str, str]:
@@ -196,6 +198,25 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(html)))
             self.end_headers()
             self.wfile.write(html)
+            return
+
+        if path == "/media/play-store-guide.mp4" and VIDEO_PATH.exists():
+            data = VIDEO_PATH.read_bytes()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "video/mp4")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Accept-Ranges", "bytes")
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
+        if path == "/assets/terminal-hunt-preview.svg" and TERMINAL_IMG_PATH.exists():
+            data = TERMINAL_IMG_PATH.read_bytes()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
             return
 
         if path == "/api/leads":

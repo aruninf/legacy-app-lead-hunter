@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="380" viewBox="0 0 880 380" role="img" aria-label="Terminal command hunt_apps.py getting Google Play app links">
+  <rect width="880" height="380" rx="12" fill="#0f172a"/>
+  <rect width="880" height="38" rx="12" fill="#1e293b"/>
+  <rect y="26" width="880" height="12" fill="#1e293b"/>
+  <circle cx="24" cy="19" r="6" fill="#ef4444"/>
+  <circle cx="44" cy="19" r="6" fill="#f59e0b"/>
+  <circle cx="64" cy="19" r="6" fill="#10b981"/>
+  <text x="440" y="24" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">legacy-app-lead-hunter - zsh</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5">
+    <text x="24" y="72" fill="#38bdf8">$</text>
+    <text x="40" y="72" fill="#f8fafc">python3 hunt_apps.py --search "locate2u" --country au</text>
+    <text x="24" y="100" fill="#94a3b8">Scanning 8 Play Store app(s) for 'locate2u' (gl=au)...</text>
+
+    <text x="24" y="136" fill="#34d399">[QUALIFIED (2022-2024)] Delivery News Daily</text>
+    <text x="38" y="160" fill="#cbd5e1">Play Store : https://play.google.com/store/apps/details?id=com.locate2u.android</text>
+    <text x="38" y="182" fill="#cbd5e1">Updated on : Oct 9, 2023</text>
+    <text x="38" y="204" fill="#cbd5e1">Email(s)   : mitch@bizdetail.com</text>
+    <text x="38" y="226" fill="#cbd5e1">Privacy    : https://www.locate2u.com/privacy/</text>
+
+    <text x="24" y="268" fill="#38bdf8">$</text>
+    <text x="40" y="268" fill="#f8fafc">python3 hunt_apps.py --id https://play.google.com/store/apps/details?id=com.grubup.user</text>
+    <text x="24" y="298" fill="#34d399">[QUALIFIED (2022-2024)] GrubUP - Food Delivery App</text>
+    <text x="38" y="322" fill="#cbd5e1">Play Store : https://play.google.com/store/apps/details?id=com.grubup.user</text>
+    <text x="38" y="344" fill="#cbd5e1">Updated on : Apr 3, 2023   |   Email(s): info@grubup.com.au</text>
+    <text x="38" y="364" fill="#cbd5e1">Website    : http://www.grubup.com.au</text>
+  </g>
+</svg>
