@@ -6,6 +6,7 @@
 .env.*
 !.env.example
 .sent_log.json
+__pycache__/
 
 # Editor / IDE
 .vscode/
