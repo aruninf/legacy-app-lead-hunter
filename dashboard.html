@@ -322,6 +322,23 @@
       font-size: 13px;
     }
 
+    .edit-input, .edit-textarea {
+      width: 100%;
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .edit-textarea {
+      min-height: 210px;
+      resize: vertical;
+    }
+
     @media (min-width: 768px) {
       .container { padding: var(--space-6); }
       header { flex-direction: row; justify-content: space-between; align-items: center; }
@@ -530,16 +547,50 @@
         <div><div class="field-label">Website & Privacy Policy</div><a href="${escapeHtml(lead.Website)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lead.Website || "-")}</a> | <a href="${escapeHtml(lead.Privacy_Policy_URL)}" target="_blank" rel="noopener noreferrer">Privacy Policy</a></div>
         <div><div class="field-label">Contact & Decision Maker</div><span class="mono">${escapeHtml(lead.Contact_Email)}</span> | ${escapeHtml(lead.Phone || "No phone")} | ${escapeHtml(lead.Decision_Maker || "Not found")}</div>
         <div><div class="field-label">UI / AI Pitch Angle</div><div>${escapeHtml(lead.UI_AI_Pitch_Angle || "-")}</div></div>
-        <div><div class="field-label">Email Subject</div><div class="email-box">${escapeHtml(lead.Email_Subject || "(Missing subject)")}</div></div>
-        <div><div class="field-label">Email Body</div><div class="email-box">${escapeHtml(lead.Email_Body || "(Missing body)")}</div></div>
+        <div>
+          <label class="field-label" for="edit-subject">Email Subject</label>
+          <input id="edit-subject" class="edit-input" type="text" value="${escapeHtml(lead.Email_Subject || "")}" placeholder="Enter email subject">
+        </div>
+        <div>
+          <label class="field-label" for="edit-body">Email Body</label>
+          <textarea id="edit-body" class="edit-textarea" placeholder="Enter email body">${escapeHtml(lead.Email_Body || "")}</textarea>
+        </div>
         <div style="display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--border-hairline);">
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button id="save-edit-btn" type="button" class="btn" ${webhookConfigured ? "" : "hidden"}>Save Edits to Sheet</button>
             <button id="approve-one-btn" type="button" class="btn" ${(!isApproved && webhookConfigured) ? "" : "hidden"}>Approve in Sheet</button>
             <button id="send-one-btn" type="button" class="btn btn-primary" ${canSend ? "" : "disabled"}>Send via Microsoft 365 SMTP</button>
           </div>
           <div id="send-feedback" class="brand-sub">${escapeHtml(sendHint)}</div>
         </div>
       `;
+
+      const saveEditBtn = document.getElementById("save-edit-btn");
+      if (saveEditBtn && webhookConfigured) {
+        saveEditBtn.onclick = async () => {
+          saveEditBtn.disabled = true;
+          saveEditBtn.textContent = "Saving...";
+          const resp = await fetch("/api/update-email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              row_number: lead._row_number,
+              email_subject: document.getElementById("edit-subject").value,
+              email_body: document.getElementById("edit-body").value,
+            }),
+          });
+          const result = await resp.json();
+          const fb = document.getElementById("send-feedback");
+          saveEditBtn.disabled = false;
+          saveEditBtn.textContent = "Save Edits to Sheet";
+          if (resp.ok) {
+            fb.textContent = "Saved edited subject and body to Google Sheet.";
+            await loadLeads();
+          } else {
+            fb.textContent = result.error || "Save failed.";
+          }
+        };
+      }
 
       const approveBtn = document.getElementById("approve-one-btn");
       if (approveBtn && !isApproved && webhookConfigured) {
@@ -571,7 +622,11 @@
           const resp = await fetch("/api/send", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ row_number: lead._row_number }),
+            body: JSON.stringify({
+              row_number: lead._row_number,
+              email_subject: document.getElementById("edit-subject").value,
+              email_body: document.getElementById("edit-body").value,
+            }),
           });
           const result = await resp.json();
           const fb = document.getElementById("send-feedback");

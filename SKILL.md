@@ -69,12 +69,12 @@ Use `YYYY-MM-DD` for `Date`, `No` for `Mockup_Attached` (unless already created)
 
 ### 3. Outreach Pack
 
-**Cold Email (under 140 words):**
+**Cold Email (under 120 words, natural cold email — no hype or vanity stats):**
 - **Subject:** Specific to their app name (no clickbait, no ALL CAPS).
 - **Hook:** Mention a specific feature of their app or an observation from their Play Store listing + note it hasn't been updated since `<Year>`.
 - **Value:** Propose 1–2 concrete improvements (modern Flutter/React Native UI refresh + a practical AI workflow tailored to their domain).
-- **Proof:** Briefly reference our mobile team at **Infinity Soft Systems** ([aruninf.github.io](https://aruninf.github.io/)) — 100+ apps shipped, 30K+ users, citing the closest live app from our portfolio (*Pawpular*, *Disport*, *YourFish*, *The Platform NZ*, or *Jobwish*).
-- **Low-Friction CTA:** Offer to send a free **1-screen before/after UI redesign concept** for `<App Name>`—no call required.
+- **Proof:** Briefly mention you lead the mobile team at Infinity Soft Systems ([aruninf.github.io](https://aruninf.github.io/))—keep it understated (never use vanity stats like "30K+ users" or "100+ apps").
+- **Low-Friction CTA:** Offer to send a free **1-screen before/after UI concept** for `<App Name>`—no call required.
 
 **LinkedIn Connection Note (under 280 chars):**
 - Short, direct note referencing `<App Name>` and the free 1-screen UI concept.

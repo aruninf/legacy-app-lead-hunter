@@ -210,7 +210,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = self.path.split("?", 1)[0]
-        if path not in {"/api/send", "/api/approve", "/api/sync-csv"}:
+        if path not in {"/api/send", "/api/approve", "/api/update-email", "/api/sync-csv"}:
             self.send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
             return
 
@@ -235,6 +235,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_json(HTTPStatus.OK if ok else HTTPStatus.BAD_GATEWAY, result)
             return
 
+        if path == "/api/update-email":
+            row_number = str(req_data.get("row_number", "")).strip()
+            ok, result = post_webhook({
+                "action": "update_status",
+                "row_number": row_number,
+                "email_subject": str(req_data.get("email_subject", "")).strip(),
+                "email_body": str(req_data.get("email_body", "")).strip(),
+            })
+            self.send_json(HTTPStatus.OK if ok else HTTPStatus.BAD_GATEWAY, result)
+            return
+
         if path == "/api/approve":
             row_number = str(req_data.get("row_number", "")).strip()
             reviewer = os.environ.get("FROM_NAME", "Arun").split("|")[0].strip()
@@ -243,6 +254,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "row_number": row_number,
                 "status": "Approved",
                 "reviewed_by": reviewer,
+            })
+            self.send_json(HTTPStatus.OK if ok else HTTPStatus.BAD_GATEWAY, result)
+            return
+
+        if path == "/api/update-email":
+            row_number = str(req_data.get("row_number", "")).strip()
+            ok, result = post_webhook({
+                "action": "update_status",
+                "row_number": row_number,
+                "email_subject": str(req_data.get("email_subject", "")).strip(),
+                "email_body": str(req_data.get("email_body", "")).strip(),
             })
             self.send_json(HTTPStatus.OK if ok else HTTPStatus.BAD_GATEWAY, result)
             return
@@ -263,11 +285,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         email = target.get("Contact_Email", "").strip()
-        subject = target.get("Email_Subject", "").strip()
-        body = target.get("Email_Body", "").strip()
+        subject = (req_data.get("email_subject") or target.get("Email_Subject") or "").strip()
+        body = (req_data.get("email_body") or target.get("Email_Body") or "").strip()
         if not email or normalize(email) == "not found" or not subject or not body:
             self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Missing Contact_Email, Email_Subject, or Email_Body."})
             return
+        target["Email_Subject"] = subject
+        target["Email_Body"] = body
 
         smtp_host = os.environ.get("SMTP_HOST", "smtp.office365.com")
         smtp_port = int(os.environ.get("SMTP_PORT", "587"))
@@ -300,6 +324,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             "action": "update_status",
             "row_number": row_number,
             "status": "Sent",
+            "email_subject": subject,
+            "email_body": body,
             "sent_by": from_email,
             "sent_at": now_iso,
         })

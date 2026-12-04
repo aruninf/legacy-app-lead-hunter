@@ -26,7 +26,15 @@ function doPost(e) {
       if (!rowNum || rowNum < 2) {
         return jsonResponse_({ ok: false, error: "Invalid row_number" });
       }
-      setCellByHeader_(sheet, headers, rowNum, "Status", payload.status);
+      if (payload.status !== undefined) {
+        setCellByHeader_(sheet, headers, rowNum, "Status", payload.status);
+      }
+      if (payload.email_subject !== undefined) {
+        setCellByHeader_(sheet, headers, rowNum, "Email_Subject", payload.email_subject);
+      }
+      if (payload.email_body !== undefined) {
+        setCellByHeader_(sheet, headers, rowNum, "Email_Body", payload.email_body);
+      }
       if (payload.reviewed_by !== undefined) {
         setCellByHeader_(sheet, headers, rowNum, "Reviewed_By", payload.reviewed_by);
       }
