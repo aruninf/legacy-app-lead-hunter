@@ -22,17 +22,19 @@ from send_outreach import (
 )
 
 DEFAULT_SHEET_ID = "1qtm3df3cuoiliio15QTT60eF9CTN_RqGS5Ue0_UUZCg"
+DEFAULT_SHEET_GID = "121702264"
 SENT_LOG_PATH = Path(".sent_log.json")
 HTML_PATH = Path(__file__).with_name("dashboard.html")
 
 
 def get_sheet_urls() -> tuple[str, str]:
     sheet_id = os.environ.get("GOOGLE_SHEET_ID", DEFAULT_SHEET_ID).strip() or DEFAULT_SHEET_ID
+    sheet_gid = os.environ.get("GOOGLE_SHEET_GID", DEFAULT_SHEET_GID).strip() or DEFAULT_SHEET_GID
     csv_url = os.environ.get(
         "GOOGLE_SHEET_CSV_URL",
-        f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv",
+        f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv&gid={sheet_gid}",
     ).strip()
-    edit_url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/edit"
+    edit_url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/edit?gid={sheet_gid}#gid={sheet_gid}"
     return csv_url, edit_url
 
 
@@ -49,7 +51,7 @@ def save_sent_log(data: dict[str, dict[str, str]]) -> None:
     SENT_LOG_PATH.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
-def fetch_sheet_rows() -> tuple[list[dict[str, str]], str]:
+def fetch_sheet_rows() -> tuple[list[dict[str, str]], list[str], str]:
     csv_url, _ = get_sheet_urls()
     sep = "&" if "?" in csv_url else "?"
     req = urllib.request.Request(
@@ -63,14 +65,15 @@ def fetch_sheet_rows() -> tuple[list[dict[str, str]], str]:
     except urllib.error.URLError:
         local_csv = Path(os.environ.get("TRACKER_CSV", "leads-tracker.csv"))
         if not local_csv.exists():
-            return [], "unavailable"
+            return [], [], "unavailable"
         text = local_csv.read_text(encoding="utf-8-sig")
         source = "local_fallback"
 
     if not text.strip():
-        return [], source
+        return [], [], source
 
     reader = csv.DictReader(io.StringIO(text))
+    columns = [(c or "").strip() for c in (reader.fieldnames or []) if c is not None and c.strip()]
     rows = []
     for idx, row in enumerate(reader):
         cleaned = {(k or "").strip(): (v or "").strip() for k, v in row.items() if k is not None}
@@ -78,7 +81,7 @@ def fetch_sheet_rows() -> tuple[list[dict[str, str]], str]:
             continue
         cleaned["_row_number"] = str(idx + 2)
         rows.append(cleaned)
-    return rows, source
+    return rows, columns, source
 
 
 def enrich_rows(rows: list[dict[str, str]]) -> dict:
@@ -191,8 +194,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/leads":
-            rows, source = fetch_sheet_rows()
+            rows, columns, source = fetch_sheet_rows()
             payload = enrich_rows(rows)
+            payload["columns"] = columns
             payload["source"] = source
             self.send_json(HTTPStatus.OK, payload)
             return
@@ -213,7 +217,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         row_number = str(req_data.get("row_number", "")).strip()
-        rows, _ = fetch_sheet_rows()
+        rows, _, _ = fetch_sheet_rows()
         enriched = enrich_rows(rows)
         target = next((r for r in enriched["leads"] if r.get("_row_number") == row_number), None)
 

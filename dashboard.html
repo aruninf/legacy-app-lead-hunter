@@ -355,7 +355,8 @@
     </section>
 
     <div id="empty-sheet-banner" class="banner" hidden>
-      <strong>Your Google Sheet is currently empty.</strong> Import <code>leads-tracker.csv</code> into the sheet so all 4 team members share the 20-column schema, then click <strong>Refresh Sheet</strong>.
+      <strong>Google Sheet connected.</strong> <span id="schema-summary">20 columns detected in row 1.</span> Add lead rows in the sheet (or run <code>SKILL.md</code>) and click <strong>Refresh Sheet</strong>.
+      <div id="schema-pills" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
     </div>
 
     <div class="toolbar">
@@ -446,7 +447,17 @@
       document.getElementById("kpi-replied").textContent = c.replied ?? 0;
       document.getElementById("kpi-dups").textContent = c.duplicates ?? 0;
 
-      document.getElementById("empty-sheet-banner").hidden = allLeads.length > 0;
+      const columns = data.columns || [];
+      const banner = document.getElementById("empty-sheet-banner");
+      banner.hidden = allLeads.length > 0;
+      if (allLeads.length === 0) {
+        document.getElementById("schema-summary").textContent = columns.length
+          ? `${columns.length} columns verified in row 1:`
+          : "No headers found yet. Import leads-tracker.csv into row 1.";
+        document.getElementById("schema-pills").innerHTML = columns
+          .map((col) => `<span class="pill mono">${escapeHtml(col)}</span>`)
+          .join("");
+      }
       renderTable();
     }
 
