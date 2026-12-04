@@ -1,5 +1,7 @@
 # Legacy App Lead Hunter — AI Agent Setup Guide
 
+![Legacy App Lead Hunter](assets/lead-hunter-hero.png)
+
 An autonomous outbound lead-generation skill for finding outdated commercial mobile apps (**last updated 2022–2024**), extracting verified company contacts from Google Play, company websites, and privacy policies, and generating tailored UI/UX + AI modernization outreach emails for the **Infinity Soft Systems** mobile team ([aruninf.github.io](https://aruninf.github.io/)).
 
 > **Team Portfolio & Credibility Reference:** [aruninf.github.io](https://aruninf.github.io/) — Led by Arun Kumar (Team Lead, Mobile App, Infinity Soft Systems). 100+ apps published, 30K+ real users across Flutter, React Native, and Native iOS & Android (including *Pawpular*, *Disport*, *YourFish*, *The Platform NZ*, and *Jobwish*), powered by AI-accelerated delivery.
@@ -104,6 +106,8 @@ python3 hunt_apps.py --id "https://play.google.com/store/apps/details?id=com.loc
 ---
 
 ## 3. 4-Person Team Daily Workflow (Zero Overlap)
+
+![4-Step Team Workflow](assets/workflow-overview.svg)
 
 Use your spare hours after daily client deliverables by splitting into 4 lanes:
 

@@ -6,10 +6,7 @@ This guide explains the end-to-end workflow so every member of the 4-person team
 
 ## 1. End-to-End Flow
 
-```text
-[1. Setup Skill] --> [2. Hunt & Verify] --> [3. 1-Screen Mockup] --> [4. Outreach & Log] --> [5. Reply -> BD/Arun]
-   (2 mins once)      (Hunter: 20 mins)     (Designer: top 2-3)      (Email + 4d bump)        (Warm handoff)
-```
+![4-Step Team Workflow](assets/workflow-overview.svg)
 
 ### Step 1: One-Time Setup (2 minutes)
 Each team member clones the repo and installs [SKILL.md](SKILL.md) into their preferred AI tool (Claude Code, Gemini CLI, Cursor, GitHub Copilot, or OpenAI Codex) using the commands in [README.md](README.md).
