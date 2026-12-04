@@ -3,6 +3,8 @@
 An autonomous outbound lead-generation skill for finding outdated commercial mobile apps (**last updated 2022–2024**), extracting verified company contacts from Google Play, company websites, and privacy policies, and generating tailored UI/UX + AI modernization outreach emails for the **Infinity Soft Systems** mobile team ([aruninf.github.io](https://aruninf.github.io/)).
 
 > **Team Portfolio & Credibility Reference:** [aruninf.github.io](https://aruninf.github.io/) — Led by Arun Kumar (Team Lead, Mobile App, Infinity Soft Systems). 100+ apps published, 30K+ real users across Flutter, React Native, and Native iOS & Android (including *Pawpular*, *Disport*, *YourFish*, *The Platform NZ*, and *Jobwish*), powered by AI-accelerated delivery.
+>
+> **Why we run this:** Read [MISSION.md](MISSION.md) for how our Mobile Team uses spare engineering hours alongside BD to bring in mobile app modernization work. The agent instructions live in [SKILL.md](SKILL.md).
 
 ---
 
@@ -45,9 +47,9 @@ cp SKILL.md ~/.gemini/skills/legacy-app-lead-hunter/SKILL.md
 
 ---
 
-### Option C: Cursor / Windsurf / Cline
+### Option C: Cursor / GitHub Copilot / OpenAI Codex
 
-Add `SKILL.md` as an agent rule in your workspace so the IDE agent follows it automatically:
+Add `SKILL.md` as an agent rule in your workspace so your IDE or CLI agent follows it automatically:
 
 * **Cursor:**
 ```bash
@@ -55,10 +57,15 @@ mkdir -p .cursor/rules
 cp SKILL.md .cursor/rules/legacy-app-lead-hunter.mdc
 ```
 
-* **Windsurf:**
+* **GitHub Copilot:**
 ```bash
-mkdir -p .windsurf/rules
-cp SKILL.md .windsurf/rules/legacy-app-lead-hunter.md
+mkdir -p .github
+cp SKILL.md .github/copilot-instructions.md
+```
+
+* **OpenAI Codex:**
+```bash
+cp SKILL.md AGENTS.md
 ```
 
 ---
