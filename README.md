@@ -90,18 +90,22 @@ cp SKILL.md AGENTS.md
 
 ### 4. Find App Links Directly in Terminal (`hunt_apps.py`)
 
-Run this command in your terminal to scan Google Play for 2022–2024 apps or inspect a specific Play Store link:
+Run this command in your terminal to hunt 2022–2024 commercial apps by country (`au`, `us`, `gb`, `ca`, `za`) without needing any app name:
 
 ```bash
-python3 hunt_apps.py --search "Pty Ltd" --country au
-python3 hunt_apps.py --id "https://play.google.com/store/apps/details?id=com.locate2u.android"
+python3 hunt_apps.py --country au --target 5
+python3 hunt_apps.py --country us --target 5
+python3 hunt_apps.py --country gb --target 5
+python3 hunt_apps.py --country ca --target 5
 ```
 
 ![Terminal Hunt Command Output](assets/terminal-hunt-preview.svg)
 
 ### 5. Auto-Playing Play Store Walkthrough
 
-<video src="https://github.com/aruninf/legacy-app-lead-hunter/raw/main/Play%20Store%20Guide.mp4" autoplay muted loop playsinline controls width="100%"></video>
+![Play Store Guide](assets/play-store-guide.gif)
+
+[Watch / Download Full HD MP4](Play%20Store%20Guide.mp4)
 
 ---
 
@@ -111,12 +115,12 @@ python3 hunt_apps.py --id "https://play.google.com/store/apps/details?id=com.loc
 
 Use your spare hours after daily client deliverables by splitting into 4 lanes:
 
-| Team Member | Assigned Lane | Daily Output |
+| Team Member | Role & Assigned Lane | Daily Output |
 | --- | --- | --- |
-| **Member 1** | **Hunter (Australia & UK)** — `Pty Ltd` & UK `Ltd` apps | 5 verified lead cards + emails |
-| **Member 2** | **Hunter (USA & Canada)** — `LLC` & `Inc.` B2B apps | 5 verified lead cards + emails |
-| **Member 3** | **Visual Teardown Designer** — Picks top 2–3 leads and creates a **1-screen before/after UI redesign** (Figma/Flutter) | 2–3 redesign mockups |
-| **Member 4** | **Outreach & Follow-Up Manager** — Logs leads in tracker, sends emails + LinkedIn notes, sends 4-day follow-ups | 10+ outreach emails sent |
+| **Ram Niwas** (Sr. Flutter) | **Hunter (Australia & UK)** — `Pty Ltd` & UK `Ltd` apps + Flutter 1-screen concepts | 5 verified lead cards + concepts |
+| **Saurav Kumar** (React Native) | **Hunter (USA & Canada)** — `LLC` & `Inc.` B2B apps + RN 1-screen concepts | 5 verified lead cards + concepts |
+| **Gurbir Singh** (QA) | **Verification & Follow-Up** — Audits Play Store dates, active websites, Privacy Policies & 4-day follow-ups | 100% verified tracker + follow-ups |
+| **Arun Kumar** (Team Lead) | **Review, Approval & BD Handoff** — Reviews emails in Dashboard (`Approved`), sends via SMTP, hands warm replies to BD | Final sign-off + warm handoffs |
 
 ---
 

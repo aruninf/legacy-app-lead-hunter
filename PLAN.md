@@ -12,7 +12,8 @@ This guide explains the end-to-end workflow so every member of the 4-person team
 Each team member clones the repo and installs [SKILL.md](SKILL.md) into their preferred AI tool (Claude Code, Gemini CLI, Cursor, GitHub Copilot, or OpenAI Codex) using the commands in [README.md](README.md).
 
 ### Step 2: Hunt & Verify (Daily — Spare Hours)
-- **Member 1 (AU & UK)** and **Member 2 (US & CA)** run the daily discovery or inspection prompts from [README.md](README.md).
+- **Ram Niwas (AU & UK)** and **Saurav Kumar (US & CA)** run `hunt_apps.py --country ...` or the daily AI prompts from [README.md](README.md).
+- **Gurbir Singh (QA)** double-checks every candidate before approval so no dead domains, 2025/2026 apps, or unverified emails enter the outreach queue.
 - The AI agent applies the rules in [SKILL.md](SKILL.md):
   1. Filters strictly for Google Play apps last updated in **2022, 2023, or 2024**.
   2. Confirms the company is an active commercial business (`Pty Ltd`, `Ltd`, `LLC`, `Inc.`) with a live website.
@@ -21,6 +22,8 @@ Each team member clones the repo and installs [SKILL.md](SKILL.md) into their pr
 - **Human Check:** Before moving a lead forward, the hunter double-checks that the Play Store date, website, and email are real (never send to `Not found` or guessed addresses).
 
 #### How to Check App Info from a Google Play Link (6-Step Play Store Check)
+![Play Store Guide](assets/play-store-guide.gif)
+
 Once you have a `play.google.com/store/apps/details?id=...` link, verify all 6 items directly on the listing page:
 1. **Expand "App support" (`^`)** in the right sidebar to reveal **Website**, **Phone number**, **Support email**, **Privacy Policy**, and the **About the developer** block (which often has a second company email like `steve@...`, legal entity name, street address, and direct phone).
 2. **Check "Phone number"** under App support (and compare with the **About the developer** phone).
@@ -30,13 +33,12 @@ Once you have a `play.google.com/store/apps/details?id=...` link, verify all 6 i
 6. **Read the "About this app" description** (plus **More by `<Developer>`** on the right) to note specific features for your cold email hook.
 
 ### Step 3: 1-Screen Visual Teardown
-- **Member 3 (Visual Teardown Designer)** picks the top **2–3 highest-potential leads** of the day.
-- Creates a clean **1-screen before/after UI redesign** (Figma or Flutter) showing how the app looks modernized.
-- Updates `Mockup_Attached` to `Yes` and `Status` to `Mockup Ready` in [leads-tracker.csv](leads-tracker.csv).
+- **Ram Niwas** (Flutter) and **Saurav Kumar** (React Native) pick the top **2–3 highest-potential leads** of the day and build a clean **1-screen before/after UI redesign**.
+- Update `Mockup_Attached` to `Yes` and `Status` to `Mockup Ready` in the shared Google Sheet.
 
-### Step 4: Send, Log & Follow Up
-- **Member 4 (Outreach & Follow-Up Manager)** reviews the email to ensure it references real features of the target app and links our mobile portfolio ([aruninf.github.io](https://aruninf.github.io/)).
-- Logs every lead in [leads-tracker.csv](leads-tracker.csv), sends the email + LinkedIn connection note, and sends the **4-day follow-up** if there is no reply.
+### Step 4: Review, Send & Follow Up
+- **Arun Kumar** reviews `Email_Subject`, `Email_Body`, and `Contact_Email` in the Dashboard (`http://127.0.0.1:8787`), clicks **Approve in Sheet**, and sends via SMTP.
+- **Gurbir Singh** tracks replies in the shared Google Sheet and coordinates **4-day follow-ups**.
 
 ### Step 5: Warm Handoff
 - As soon as a prospect replies asking for the mockup, pricing, or a call, update `Status` to `Replied` (then `Handed to BD`) and share the Lead Card + mockup with **Arun** and the **BD team** to close.
