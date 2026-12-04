@@ -51,13 +51,18 @@ TRACKER_CSV=leads-tracker.csv
 1. **Hunters** paste new `Drafted` rows into the common Google Sheet (never send directly).
 2. **Designer** attaches 1-screen concepts to top leads and marks `Status = Mockup Ready`.
 3. **Arun (Reviewer)** reviews `Email_Subject`, `Email_Body`, and `Contact_Email` in the Google Sheet, fills `Reviewed_By = Arun`, and changes `Status` to **`Approved`**.
-4. **Download CSV** from Google Sheets (`File -> Download -> Comma Separated Values (.csv)`) into the repo folder as `leads-tracker.csv`.
-5. **Preview first (Dry-Run):**
+4. **Launch the Dashboard GUI (Recommended):**
+   ```bash
+   python3 dashboard.py
+   ```
+   Open [http://127.0.0.1:8787](http://127.0.0.1:8787) to view live KPIs from your Google Sheet, spot duplicates, inspect `Email_Subject` / `Email_Body` in the review drawer, and send `Approved` leads via Microsoft 365 SMTP.
+5. **Or Preview & Send via CLI:**
+   Download the Google Sheet as `leads-tracker.csv` (`File -> Download -> Comma Separated Values (.csv)`), then run:
    ```bash
    python3 send_outreach.py
    ```
    This prints every `Approved` email without sending anything, and flags any duplicate `Play_Store_URL` or `Contact_Email` already marked `Sent`.
-6. **Send Approved Emails:**
+6. **Send Approved Emails via CLI:**
    ```bash
    python3 send_outreach.py --send
    ```

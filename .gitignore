@@ -5,6 +5,7 @@
 .env
 .env.*
 !.env.example
+.sent_log.json
 
 # Editor / IDE
 .vscode/

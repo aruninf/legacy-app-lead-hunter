@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Legacy App Lead Hunter | Operations Console</title>
+  <style>
+    :root {
+      --bg-page: #fafaf9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f3f4f6;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border-hairline: #e5e7eb;
+      --border-strong: #d1d5db;
+      --action-primary: #2563eb;
+      --action-primary-hover: #1d4ed8;
+      --action-primary-text: #ffffff;
+      --action-secondary-bg: #ffffff;
+      --action-secondary-hover: #f9fafb;
+      --status-approved-bg: #eff6ff;
+      --status-approved-text: #1d4ed8;
+      --status-sent-bg: #ecfdf5;
+      --status-sent-text: #047857;
+      --status-warn-bg: #fffbeb;
+      --status-warn-text: #b45309;
+      --status-danger-bg: #fef2f2;
+      --status-danger-text: #b91c1c;
+      --focus-ring: #2563eb;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --transition-fast: 150ms ease;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    a { color: var(--action-primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-4);
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding-bottom: var(--space-5);
+      border-bottom: 1px solid var(--border-hairline);
+      margin-bottom: var(--space-5);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      margin: var(--space-1) 0 0;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 38px;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--action-secondary-bg);
+      color: var(--text-primary);
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--action-secondary-hover);
+      text-decoration: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--action-primary);
+      border-color: var(--action-primary);
+      color: var(--action-primary-text);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--action-primary-hover);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .pill-ok { background: var(--status-sent-bg); color: var(--status-sent-text); border-color: transparent; }
+    .pill-warn { background: var(--status-warn-bg); color: var(--status-warn-text); border-color: transparent; }
+    .pill-approved { background: var(--status-approved-bg); color: var(--status-approved-text); border-color: transparent; }
+    .pill-danger { background: var(--status-danger-bg); color: var(--status-danger-text); border-color: transparent; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+      margin-bottom: var(--space-5);
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      margin-top: var(--space-1);
+      font-size: 28px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 var(--space-3);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .tab-btn {
+      min-height: 36px;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .tab-btn[aria-pressed="true"] {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      border-color: var(--text-primary);
+    }
+
+    .banner {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+      color: var(--text-secondary);
+    }
+
+    .table-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--border-hairline);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: var(--bg-subtle);
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--bg-page); }
+
+    .mono { font-family: var(--font-mono); font-size: 12px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px var(--space-4);
+      color: var(--text-secondary);
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      display: none;
+      justify-content: flex-end;
+      z-index: 50;
+    }
+
+    .drawer-backdrop[data-open="true"] { display: flex; }
+
+    .drawer {
+      width: 100%;
+      max-width: 560px;
+      height: 100%;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-hairline);
+      padding: var(--space-6);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-3);
+      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: var(--space-4);
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .email-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+      white-space: pre-wrap;
+      font-size: 13px;
+    }
+
+    @media (min-width: 768px) {
+      .container { padding: var(--space-6); }
+      header { flex-direction: row; justify-content: space-between; align-items: center; }
+      .kpi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .toolbar { flex-direction: row; justify-content: space-between; align-items: center; }
+      .search-input { max-width: 340px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 class="brand-title">Legacy App Lead Hunter</h1>
+        <p class="brand-sub">Infinity Soft Systems Mobile Team Outreach Console (Live Google Sheet)</p>
+      </div>
+      <div class="header-actions">
+        <span id="smtp-pill" class="pill">Checking SMTP...</span>
+        <a id="sheet-link" href="#" target="_blank" rel="noopener noreferrer" class="btn">Open Google Sheet</a>
+        <button id="refresh-btn" type="button" class="btn btn-primary">Refresh Sheet</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Pipeline metrics">
+      <div class="kpi-card"><div class="kpi-label">Total Leads</div><div id="kpi-total" class="kpi-value">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pending Review</div><div id="kpi-pending" class="kpi-value">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Approved</div><div id="kpi-approved" class="kpi-value">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Sent</div><div id="kpi-sent" class="kpi-value">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Replied</div><div id="kpi-replied" class="kpi-value">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Duplicates</div><div id="kpi-dups" class="kpi-value">0</div></div>
+    </section>
+
+    <div id="empty-sheet-banner" class="banner" hidden>
+      <strong>Your Google Sheet is currently empty.</strong> Import <code>leads-tracker.csv</code> into the sheet so all 4 team members share the 20-column schema, then click <strong>Refresh Sheet</strong>.
+    </div>
+
+    <div class="toolbar">
+      <input id="search-input" class="search-input" type="search" placeholder="Search app, email, company, country..." aria-label="Search leads">
+      <div class="filter-tabs" role="group" aria-label="Filter leads by status">
+        <button type="button" class="tab-btn" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="tab-btn" data-filter="pending" aria-pressed="false">Pending Review</button>
+        <button type="button" class="tab-btn" data-filter="approved" aria-pressed="false">Approved</button>
+        <button type="button" class="tab-btn" data-filter="sent" aria-pressed="false">Sent</button>
+        <button type="button" class="tab-btn" data-filter="replied" aria-pressed="false">Replied</button>
+        <button type="button" class="tab-btn" data-filter="duplicates" aria-pressed="false">Duplicates</button>
+      </div>
+    </div>
+
+    <main class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>App</th>
+            <th>Updated</th>
+            <th>Company / Country</th>
+            <th>Contact Email</th>
+            <th>Hunter</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="leads-tbody">
+          <tr><td colspan="7" class="empty-state">Loading leads from Google Sheet...</td></tr>
+        </tbody>
+      </table>
+    </main>
+  </div>
+
+  <div id="drawer-backdrop" class="drawer-backdrop" data-open="false" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer">
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawer-title" style="margin:0;font-size:18px;">Lead Review</h2>
+          <div id="drawer-sub" class="brand-sub"></div>
+        </div>
+        <button id="drawer-close" type="button" class="btn">Close</button>
+      </div>
+      <div id="drawer-body" style="display:flex;flex-direction:column;gap:14px;"></div>
+    </div>
+  </div>
+
+  <script>
+    let allLeads = [];
+    let currentFilter = "all";
+    let smtpConfigured = false;
+
+    const statusBadgeClass = (status) => {
+      const s = (status || "").toLowerCase();
+      if (s === "approved") return "pill pill-approved";
+      if (s === "sent" || s === "followed up" || s === "replied" || s === "handed to bd") return "pill pill-ok";
+      if (s === "drafted" || s === "mockup ready") return "pill pill-warn";
+      return "pill";
+    };
+
+    const escapeHtml = (str) => String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+    async function loadLeads() {
+      const res = await fetch("/api/leads");
+      const data = await res.json();
+      allLeads = data.leads || [];
+      smtpConfigured = Boolean(data.smtp_configured);
+
+      document.getElementById("sheet-link").href = data.sheet_edit_url || "#";
+      const smtpPill = document.getElementById("smtp-pill");
+      if (smtpConfigured) {
+        smtpPill.textContent = "SMTP Ready: " + (data.from_email || "Microsoft 365");
+        smtpPill.className = "pill pill-ok";
+      } else {
+        smtpPill.textContent = "SMTP Not Configured (.env)";
+        smtpPill.className = "pill pill-warn";
+      }
+
+      const c = data.counts || {};
+      document.getElementById("kpi-total").textContent = c.total ?? 0;
+      document.getElementById("kpi-pending").textContent = c.pending_review ?? 0;
+      document.getElementById("kpi-approved").textContent = c.approved ?? 0;
+      document.getElementById("kpi-sent").textContent = c.sent ?? 0;
+      document.getElementById("kpi-replied").textContent = c.replied ?? 0;
+      document.getElementById("kpi-dups").textContent = c.duplicates ?? 0;
+
+      document.getElementById("empty-sheet-banner").hidden = allLeads.length > 0;
+      renderTable();
+    }
+
+    function matchesFilter(lead) {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      if (q) {
+        const hay = [
+          lead.App_Name, lead.Contact_Email, lead.Legal_Entity,
+          lead.Country, lead.Hunter, lead.Decision_Maker
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      const st = (lead.Status || "").toLowerCase();
+      if (currentFilter === "pending") return st === "drafted" || st === "mockup ready" || st === "";
+      if (currentFilter === "approved") return st === "approved";
+      if (currentFilter === "sent") return st === "sent" || st === "followed up";
+      if (currentFilter === "replied") return st === "replied" || st === "handed to bd";
+      if (currentFilter === "duplicates") return Boolean(lead._is_duplicate);
+      return true;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("leads-tbody");
+      const filtered = allLeads.filter(matchesFilter);
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No leads match the current filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((lead) => {
+        const dupBadge = lead._is_duplicate ? '<span class="pill pill-danger">Duplicate</span> ' : "";
+        const playLink = lead.Play_Store_URL
+          ? `<a href="${escapeHtml(lead.Play_Store_URL)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lead.App_Name || "View App")}</a>`
+          : escapeHtml(lead.App_Name || "Untitled");
+        return `
+          <tr>
+            <td><strong>${playLink}</strong><div>${dupBadge}</div></td>
+            <td class="mono">${escapeHtml(lead.Last_Updated || "-")}</td>
+            <td>${escapeHtml(lead.Legal_Entity || "-")}<div class="brand-sub">${escapeHtml(lead.Country || "")}</div></td>
+            <td class="mono">${escapeHtml(lead.Contact_Email || "Not found")}</td>
+            <td>${escapeHtml(lead.Hunter || "-")}</td>
+            <td><span class="${statusBadgeClass(lead.Status)}">${escapeHtml(lead.Status || "Drafted")}</span></td>
+            <td><button type="button" class="btn" onclick="openDrawer('${escapeHtml(lead._row_number)}')">Review</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function openDrawer(rowNumber) {
+      const lead = allLeads.find((r) => r._row_number === String(rowNumber));
+      if (!lead) return;
+
+      document.getElementById("drawer-title").textContent = lead.App_Name || "Lead Review";
+      document.getElementById("drawer-sub").textContent = `${lead.Legal_Entity || ""} (${lead.Country || ""}) - Row ${lead._row_number}`;
+
+      const isApproved = (lead.Status || "").toLowerCase() === "approved";
+      const canSend = isApproved && smtpConfigured && !lead._already_contacted;
+      let sendHint = "";
+      if (!isApproved) sendHint = "Change Status to Approved in the Google Sheet to enable sending.";
+      else if (lead._already_contacted) sendHint = "Blocked: this app or email was already contacted.";
+      else if (!smtpConfigured) sendHint = "Configure SMTP_USER and SMTP_PASS in .env to send.";
+
+      document.getElementById("drawer-body").innerHTML = `
+        <div><div class="field-label">Status</div><span class="${statusBadgeClass(lead.Status)}">${escapeHtml(lead.Status || "Drafted")}</span></div>
+        <div><div class="field-label">Last Updated & Play Store</div><a href="${escapeHtml(lead.Play_Store_URL)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lead.Play_Store_URL)}</a> (${escapeHtml(lead.Last_Updated)})</div>
+        <div><div class="field-label">Website & Privacy Policy</div><a href="${escapeHtml(lead.Website)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lead.Website || "-")}</a> | <a href="${escapeHtml(lead.Privacy_Policy_URL)}" target="_blank" rel="noopener noreferrer">Privacy Policy</a></div>
+        <div><div class="field-label">Contact & Decision Maker</div><span class="mono">${escapeHtml(lead.Contact_Email)}</span> | ${escapeHtml(lead.Phone || "No phone")} | ${escapeHtml(lead.Decision_Maker || "Not found")}</div>
+        <div><div class="field-label">UI / AI Pitch Angle</div><div>${escapeHtml(lead.UI_AI_Pitch_Angle || "-")}</div></div>
+        <div><div class="field-label">Email Subject</div><div class="email-box">${escapeHtml(lead.Email_Subject || "(Missing subject)")}</div></div>
+        <div><div class="field-label">Email Body</div><div class="email-box">${escapeHtml(lead.Email_Body || "(Missing body)")}</div></div>
+        <div style="display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--border-hairline);">
+          <button id="send-one-btn" type="button" class="btn btn-primary" ${canSend ? "" : "disabled"}>Send via Microsoft 365 SMTP</button>
+          <div id="send-feedback" class="brand-sub">${escapeHtml(sendHint)}</div>
+        </div>
+      `;
+
+      const sendBtn = document.getElementById("send-one-btn");
+      if (sendBtn && canSend) {
+        sendBtn.onclick = async () => {
+          sendBtn.disabled = true;
+          sendBtn.textContent = "Sending...";
+          const resp = await fetch("/api/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ row_number: lead._row_number }),
+          });
+          const result = await resp.json();
+          const fb = document.getElementById("send-feedback");
+          if (resp.ok) {
+            fb.textContent = `Sent to ${result.sent_to} at ${result.sent_at}.`;
+            await loadLeads();
+          } else {
+            fb.textContent = result.error || "Send failed.";
+            sendBtn.disabled = false;
+            sendBtn.textContent = "Send via Microsoft 365 SMTP";
+          }
+        };
+      }
+
+      document.getElementById("drawer-backdrop").setAttribute("data-open", "true");
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawer-backdrop").setAttribute("data-open", "false");
+    }
+
+    document.getElementById("refresh-btn").addEventListener("click", loadLeads);
+    document.getElementById("search-input").addEventListener("input", renderTable);
+    document.getElementById("drawer-close").addEventListener("click", closeDrawer);
+    document.getElementById("drawer-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "drawer-backdrop") closeDrawer();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDrawer();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        renderTable();
+      });
+    });
+
+    loadLeads();
+  </script>
+</body>
+</html>
