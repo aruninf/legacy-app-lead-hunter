@@ -1,6 +1,8 @@
 # Legacy App Lead Hunter — AI Agent Setup Guide
 
-An autonomous outbound lead-generation skill for finding outdated commercial mobile apps (**last updated 2022–2024**), extracting verified company contacts from Google Play, company websites, and privacy policies, and generating tailored UI/UX + AI modernization outreach emails.
+An autonomous outbound lead-generation skill for finding outdated commercial mobile apps (**last updated 2022–2024**), extracting verified company contacts from Google Play, company websites, and privacy policies, and generating tailored UI/UX + AI modernization outreach emails for the **Infinity Soft Systems** mobile team ([aruninf.github.io](https://aruninf.github.io/)).
+
+> **Team Portfolio & Credibility Reference:** [aruninf.github.io](https://aruninf.github.io/) — Led by Arun Kumar (Team Lead, Mobile App, Infinity Soft Systems). 100+ apps published, 30K+ real users across Flutter, React Native, and Native iOS & Android (including *Pawpular*, *Disport*, *YourFish*, *The Platform NZ*, and *Jobwish*), powered by AI-accelerated delivery.
 
 ---
 
@@ -97,4 +99,4 @@ Use your spare hours after daily client deliverables by splitting into 4 lanes:
 * [ ] **Last Updated Date** on Google Play is strictly **2022, 2023, or 2024** (never 2025/2026).
 * [ ] **Company Website is Active** (confirm active business operations—skip dead startups).
 * [ ] **Privacy Policy Checked** for hidden operations emails, ABN/ACN/EIN, and head office address.
-* [ ] **Email Mentions Specific App Features** (not a generic template) and offers a free 1-screen UI concept.
+* [ ] **Email Mentions Specific App Features** (not a generic template), offers a free 1-screen UI concept, and includes our team portfolio ([aruninf.github.io](https://aruninf.github.io/)).
