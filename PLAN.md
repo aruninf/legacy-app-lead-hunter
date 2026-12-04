@@ -23,6 +23,15 @@ Each team member clones the repo and installs [SKILL.md](SKILL.md) into their pr
   4. Outputs a **Lead Card**, a **CSV row**, and a tailored **Outreach Pack** (Cold Email + LinkedIn Note + 4-Day Follow-Up).
 - **Human Check:** Before moving a lead forward, the hunter double-checks that the Play Store date, website, and email are real (never send to `Not found` or guessed addresses).
 
+#### How to Check App Info from a Google Play Link (6-Step Play Store Check)
+Once you have a `play.google.com/store/apps/details?id=...` link, verify all 6 items directly on the listing page:
+1. **Expand "App support" (`^`)** in the right sidebar to reveal **Website**, **Phone number**, **Support email**, **Privacy Policy**, and the **About the developer** block (which often has a second company email like `steve@...`, legal entity name, street address, and direct phone).
+2. **Check "Phone number"** under App support (and compare with the **About the developer** phone).
+3. **Open "Website"** in a new tab to confirm the company is still actively operating (skip dead or parked domains).
+4. **Inspect the App Screenshots Carousel** to spot dated UI, cramped layouts, or friction points you can pitch a 1-screen redesign for.
+5. **Verify "Updated on"** under **About this app** — it must be **2022, 2023, or 2024** (reject 2025/2026).
+6. **Read the "About this app" description** (plus **More by `<Developer>`** on the right) to note specific features for your cold email hook.
+
 ### Step 3: 1-Screen Visual Teardown
 - **Member 3 (Visual Teardown Designer)** picks the top **2–3 highest-potential leads** of the day.
 - Creates a clean **1-screen before/after UI redesign** (Figma or Flutter) showing how the app looks modernized.

@@ -31,10 +31,11 @@ When asked to hunt apps (e.g., *"Hunt 5 outdated Australian Pty Ltd apps on Goog
 
 ### Workflow 2: Inspect a Google Play URL
 When given a URL like `https://play.google.com/store/apps/details?id=<package_id>`:
-1. Fetch/inspect the Play Store listing:
-   - App Name, Package ID, Category, Rating, Downloads, **Updated on** date.
-   - Developer name, developer email, website URL, physical address, and Privacy Policy URL.
-   - Key features and recent user reviews (especially complaints about crashes, dated UI, login issues, or missing features).
+1. Fetch/inspect the Play Store listing in full:
+   - **App & Date:** App Name, Package ID, Category, Rating, Downloads, **Updated on** date (must be 2022–2024).
+   - **App support panel:** Support email, Phone number, Website URL, and Privacy Policy URL.
+   - **About the developer block:** Legal entity name, developer email (often a direct founder/ops email distinct from the support email), physical address, and phone number.
+   - **Screenshots & Description:** Inspect **About this app** description, **Data safety**, **More by `<Developer>`**, and recent user reviews to spot specific features, dated UI patterns, and AI modernization angles.
 2. Inspect the **Company Website** (About, Contact, Team/Leadership pages) to confirm active business status and find decision makers (Founder, CEO, CTO, Head of Product, Operations Manager).
 3. Inspect the **Privacy Policy** for hidden operations/compliance emails, legal entity name, registration numbers (ABN/ACN/EIN/Company No.), and head office address.
 4. Output the **Lead Card**, **CSV row**, and **Outreach Pack** (Cold Email + LinkedIn Note + 4-Day Follow-Up).
