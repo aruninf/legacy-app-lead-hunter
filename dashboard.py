@@ -144,19 +144,22 @@ def enrich_rows(rows: list[dict[str, str]]) -> dict:
 
     _, edit_url = get_sheet_urls()
     smtp_ready = bool(os.environ.get("SMTP_USER") and os.environ.get("SMTP_PASS"))
+    webhook_ready = bool(os.environ.get("GOOGLE_SHEET_WEBHOOK_URL", "").strip())
     return {
         "leads": rows,
         "counts": counts,
         "sheet_edit_url": edit_url,
         "smtp_configured": smtp_ready,
+        "webhook_configured": webhook_ready,
         "from_email": os.environ.get("FROM_EMAIL", os.environ.get("SMTP_USER", "")),
     }
 
 
-def notify_webhook(payload: dict[str, str]) -> None:
+def post_webhook(payload: dict) -> tuple[bool, dict]:
     webhook_url = os.environ.get("GOOGLE_SHEET_WEBHOOK_URL", "").strip()
     if not webhook_url:
-        return
+        return False, {"error": "GOOGLE_SHEET_WEBHOOK_URL is not configured in .env"}
+    payload.setdefault("gid", os.environ.get("GOOGLE_SHEET_GID", DEFAULT_SHEET_GID))
     data = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
         webhook_url,
@@ -165,9 +168,11 @@ def notify_webhook(payload: dict[str, str]) -> None:
         method="POST",
     )
     try:
-        urllib.request.urlopen(req, timeout=8)
-    except urllib.error.URLError:
-        pass
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            body = json.loads(resp.read().decode("utf-8", errors="replace"))
+            return bool(body.get("ok", True)), body
+    except (urllib.error.URLError, json.JSONDecodeError) as exc:
+        return False, {"error": str(exc)}
 
 
 class DashboardHandler(BaseHTTPRequestHandler):
@@ -205,15 +210,41 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = self.path.split("?", 1)[0]
-        if path != "/api/send":
+        if path not in {"/api/send", "/api/approve", "/api/sync-csv"}:
             self.send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
             return
 
         length = int(self.headers.get("Content-Length", "0"))
         try:
-            req_data = json.loads(self.rfile.read(length).decode("utf-8"))
+            req_data = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
         except json.JSONDecodeError:
             self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid JSON"})
+            return
+
+        if path == "/api/sync-csv":
+            csv_path = Path(os.environ.get("TRACKER_CSV", "leads-tracker.csv"))
+            if not csv_path.exists():
+                self.send_json(HTTPStatus.NOT_FOUND, {"error": f"{csv_path} not found"})
+                return
+            with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
+                local_rows = list(csv.DictReader(f))
+            if not local_rows:
+                self.send_json(HTTPStatus.BAD_REQUEST, {"error": "No rows in local CSV to sync"})
+                return
+            ok, result = post_webhook({"action": "append_leads", "rows": local_rows})
+            self.send_json(HTTPStatus.OK if ok else HTTPStatus.BAD_GATEWAY, result)
+            return
+
+        if path == "/api/approve":
+            row_number = str(req_data.get("row_number", "")).strip()
+            reviewer = os.environ.get("FROM_NAME", "Arun").split("|")[0].strip()
+            ok, result = post_webhook({
+                "action": "update_status",
+                "row_number": row_number,
+                "status": "Approved",
+                "reviewed_by": reviewer,
+            })
+            self.send_json(HTTPStatus.OK if ok else HTTPStatus.BAD_GATEWAY, result)
             return
 
         row_number = str(req_data.get("row_number", "")).strip()
@@ -265,7 +296,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         key = f"{normalize(target.get('Play_Store_URL'))}|{normalize(email)}"
         sent_log[key] = {"sent_by": from_email, "sent_at": now_iso}
         save_sent_log(sent_log)
-        notify_webhook({
+        post_webhook({
+            "action": "update_status",
             "row_number": row_number,
             "status": "Sent",
             "sent_by": from_email,

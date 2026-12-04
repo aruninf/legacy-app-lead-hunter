@@ -340,6 +340,7 @@
       </div>
       <div class="header-actions">
         <span id="smtp-pill" class="pill">Checking SMTP...</span>
+        <button id="sync-btn" type="button" class="btn" hidden>Sync Local CSV to Sheet</button>
         <a id="sheet-link" href="#" target="_blank" rel="noopener noreferrer" class="btn">Open Google Sheet</a>
         <button id="refresh-btn" type="button" class="btn btn-primary">Refresh Sheet</button>
       </div>
@@ -408,6 +409,7 @@
     let allLeads = [];
     let currentFilter = "all";
     let smtpConfigured = false;
+    let webhookConfigured = false;
 
     const statusBadgeClass = (status) => {
       const s = (status || "").toLowerCase();
@@ -428,6 +430,8 @@
       const data = await res.json();
       allLeads = data.leads || [];
       smtpConfigured = Boolean(data.smtp_configured);
+      webhookConfigured = Boolean(data.webhook_configured);
+      document.getElementById("sync-btn").hidden = !webhookConfigured;
 
       document.getElementById("sheet-link").href = data.sheet_edit_url || "#";
       const smtpPill = document.getElementById("smtp-pill");
@@ -529,10 +533,35 @@
         <div><div class="field-label">Email Subject</div><div class="email-box">${escapeHtml(lead.Email_Subject || "(Missing subject)")}</div></div>
         <div><div class="field-label">Email Body</div><div class="email-box">${escapeHtml(lead.Email_Body || "(Missing body)")}</div></div>
         <div style="display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--border-hairline);">
-          <button id="send-one-btn" type="button" class="btn btn-primary" ${canSend ? "" : "disabled"}>Send via Microsoft 365 SMTP</button>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button id="approve-one-btn" type="button" class="btn" ${(!isApproved && webhookConfigured) ? "" : "hidden"}>Approve in Sheet</button>
+            <button id="send-one-btn" type="button" class="btn btn-primary" ${canSend ? "" : "disabled"}>Send via Microsoft 365 SMTP</button>
+          </div>
           <div id="send-feedback" class="brand-sub">${escapeHtml(sendHint)}</div>
         </div>
       `;
+
+      const approveBtn = document.getElementById("approve-one-btn");
+      if (approveBtn && !isApproved && webhookConfigured) {
+        approveBtn.onclick = async () => {
+          approveBtn.disabled = true;
+          approveBtn.textContent = "Approving...";
+          const resp = await fetch("/api/approve", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ row_number: lead._row_number }),
+          });
+          const result = await resp.json();
+          if (resp.ok) {
+            await loadLeads();
+            openDrawer(lead._row_number);
+          } else {
+            document.getElementById("send-feedback").textContent = result.error || "Approve failed.";
+            approveBtn.disabled = false;
+            approveBtn.textContent = "Approve in Sheet";
+          }
+        };
+      }
 
       const sendBtn = document.getElementById("send-one-btn");
       if (sendBtn && canSend) {
@@ -565,6 +594,18 @@
     }
 
     document.getElementById("refresh-btn").addEventListener("click", loadLeads);
+    document.getElementById("sync-btn").addEventListener("click", async () => {
+      const btn = document.getElementById("sync-btn");
+      btn.disabled = true;
+      btn.textContent = "Syncing...";
+      const res = await fetch("/api/sync-csv", { method: "POST" });
+      const data = await res.json();
+      btn.disabled = false;
+      btn.textContent = res.ok
+        ? `Synced (+${data.appended ?? 0}, skipped ${data.skipped_duplicates ?? 0})`
+        : (data.error || "Sync failed");
+      if (res.ok) await loadLeads();
+    });
     document.getElementById("search-input").addEventListener("input", renderTable);
     document.getElementById("drawer-close").addEventListener("click", closeDrawer);
     document.getElementById("drawer-backdrop").addEventListener("click", (e) => {

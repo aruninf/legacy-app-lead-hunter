@@ -40,6 +40,17 @@ REPLY_TO=arunk@infinitysoftsystems.com
 TRACKER_CSV=leads-tracker.csv
 ```
 
+### Optional: Automatic 2-Way Sync (Zero Manual Import/Export)
+
+1. Open your Google Sheet -> **Extensions -> Apps Script**.
+2. Paste the contents of [google-apps-script.gs](google-apps-script.gs) and click **Save**.
+3. Click **Deploy -> New deployment -> Web app** (`Execute as: Me`, `Who has access: Anyone`).
+4. Copy the Web app URL into `.env`:
+   ```env
+   GOOGLE_SHEET_WEBHOOK_URL=https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec
+   ```
+5. Restart `python3 dashboard.py` — you now get **Sync Local CSV to Sheet**, **Approve in Sheet**, and automatic **Sent** status updates in Google Sheets.
+
 ### Microsoft 365 Checklist (If Login Fails)
 - **If MFA is enabled:** Create an **App Password** at [mysignins.microsoft.com/security-info](https://mysignins.microsoft.com/security-info) and paste it into `SMTP_PASS`.
 - **Authenticated SMTP:** In Microsoft 365 Admin Center (`Users -> Active users -> [User] -> Mail -> Manage email apps`), make sure **Authenticated SMTP** is checked.
