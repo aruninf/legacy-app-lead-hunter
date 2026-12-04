@@ -4,7 +4,7 @@ An autonomous outbound lead-generation skill for finding outdated commercial mob
 
 > **Team Portfolio & Credibility Reference:** [aruninf.github.io](https://aruninf.github.io/) — Led by Arun Kumar (Team Lead, Mobile App, Infinity Soft Systems). 100+ apps published, 30K+ real users across Flutter, React Native, and Native iOS & Android (including *Pawpular*, *Disport*, *YourFish*, *The Platform NZ*, and *Jobwish*), powered by AI-accelerated delivery.
 >
-> **Why we run this & how it works:** Read [MISSION.md](MISSION.md) for why our Mobile Team runs this alongside BD, [PLAN.md](PLAN.md) for the step-by-step team workflow, and [SKILL.md](SKILL.md) for the AI agent instructions.
+> **Why we run this & how it works:** Read [MISSION.md](MISSION.md) for why our Mobile Team runs this alongside BD, [PLAN.md](PLAN.md) for the step-by-step team workflow, [SMTP-SETUP.md](SMTP-SETUP.md) for Microsoft 365 SMTP + shared Google Sheet setup, and [SKILL.md](SKILL.md) for the AI agent instructions.
 
 ---
 

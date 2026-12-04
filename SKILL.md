@@ -61,11 +61,11 @@ Provide a clean summary for each qualified app:
 - **Observed Pain / Opportunity:** 1–2 concrete observations from the Play Store listing/reviews (e.g., dated UI, slow workflows, missing AI search/assistant).
 
 ### 2. CSV Row (`leads-tracker.csv`)
-Output a single comma-safe CSV line matching this exact header:
+Output a single comma-safe CSV line matching this exact 20-column header:
 ```text
-Date,Hunter,Country,App_Name,Play_Store_URL,Last_Updated,Legal_Entity,Website,Privacy_Policy_URL,Contact_Email,Phone,Decision_Maker,UI_AI_Pitch_Angle,Mockup_Attached,Status
+Date,Hunter,Country,App_Name,Play_Store_URL,Last_Updated,Legal_Entity,Website,Privacy_Policy_URL,Contact_Email,Phone,Decision_Maker,UI_AI_Pitch_Angle,Email_Subject,Email_Body,Mockup_Attached,Reviewed_By,Sent_By,Sent_At,Status
 ```
-Use `YYYY-MM-DD` for `Date`, `No` for `Mockup_Attached` (unless already created), and `Drafted` for `Status`.
+Use `YYYY-MM-DD` for `Date`, `No` for `Mockup_Attached` (unless already created), leave `Reviewed_By`, `Sent_By`, `Sent_At` blank, and set `Status` to `Drafted`.
 
 ### 3. Outreach Pack
 
