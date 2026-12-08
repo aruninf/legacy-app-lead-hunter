@@ -4,6 +4,7 @@
 import argparse
 import csv
 import os
+import re
 import smtplib
 import sys
 from datetime import datetime, timezone
@@ -11,6 +12,17 @@ from email.message import EmailMessage
 from pathlib import Path
 
 ALREADY_CONTACTED_STATUSES = {"sent", "followed up", "replied", "handed to bd"}
+BLOCKED_PATTERNS = [
+    (re.compile(r"[—–]"), "em/en dash"),
+    (re.compile(r"\b30k\+", re.IGNORECASE), "30k+ users"),
+    (re.compile(r"\b100\+", re.IGNORECASE), "100+ apps"),
+]
+
+
+def find_blocked_copy(subject: str, body: str) -> list[str]:
+    """Return reasons if subject/body contains banned dashes or vanity stats."""
+    text = f"{subject}\n{body}"
+    return [label for pattern, label in BLOCKED_PATTERNS if pattern.search(text)]
 
 
 def load_env(env_path: Path) -> None:
@@ -87,6 +99,9 @@ def main() -> int:
             continue
         if not row.get("Email_Subject", "").strip() or not row.get("Email_Body", "").strip():
             print(f"[SKIP] Row {idx + 2} ({row.get('App_Name')}): missing Email_Subject or Email_Body")
+            continue
+        if blocked := find_blocked_copy(row.get("Email_Subject", ""), row.get("Email_Body", "")):
+            print(f"[BLOCKED] Row {idx + 2} ({row.get('App_Name')}): contains {', '.join(blocked)}")
             continue
         if email in contacted_emails or (url and url in contacted_urls):
             print(f"[DUPLICATE] Row {idx + 2} ({row.get('App_Name')} / {email}): already contacted, skipping.")

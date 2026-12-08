@@ -70,15 +70,16 @@ Use `YYYY-MM-DD` for `Date`, `No` for `Mockup_Attached` (unless already created)
 
 ### 3. Outreach Pack
 
-**Cold Email (under 120 words, natural cold email — no hype or vanity stats):**
-- **Subject:** Specific to their app name (no clickbait, no ALL CAPS).
-- **Hook:** Mention a specific feature of their app or an observation from their Play Store listing + note it hasn't been updated since `<Year>`.
-- **Value:** Propose 1–2 concrete improvements (modern Flutter/React Native UI refresh + a practical AI workflow tailored to their domain).
-- **Proof:** Briefly mention you lead the mobile team at Infinity Soft Systems ([aruninf.github.io](https://aruninf.github.io/))—keep it understated (never use vanity stats like "30K+ users" or "100+ apps").
-- **Low-Friction CTA:** Offer to send a free **1-screen before/after UI concept** for `<App Name>`—no call required.
+**Cold Email (under 110 words, sounds like a real human writing a quick note):**
+- **Strict Formatting Rule:** Never use em-dashes (`—`) or en-dashes (`–`). Use commas, periods, or parentheses instead. Never include vanity stats like "100+ apps" or "30K+ users".
+- **Subject:** Specific to their app or business (no clickbait, no ALL CAPS).
+- **Warm Greeting & Client Attention:** Start with a friendly, human greeting (e.g., `Hi <First Name>,` or `Hi <Company> team, hope you are doing well.`). Show you actually paid attention to their business, website, or product before bringing up the app.
+- **Observation & Value:** Mention you checked `<App Name>` on Google Play and saw it has not been updated since `<Month Year>`. Share 1 or 2 practical, plain-English ideas tailored to their users (e.g., smoother browsing, saved carts, quick AI-assisted search or reply drafts) without marketing jargon.
+- **Proof:** Briefly mention you lead the mobile team at Infinity Soft Systems (https://aruninf.github.io/).
+- **Low-Friction CTA:** Offer to send a free 1-screen before/after UI concept for `<App Name>`, with no commitment or call needed.
 
 **LinkedIn Connection Note (under 280 chars):**
-- Short, direct note referencing `<App Name>` and the free 1-screen UI concept.
+- Short, friendly note referencing `<App Name>` and offering the free 1-screen UI concept. No em-dashes.
 
 **4-Day Follow-Up Email (under 70 words):**
-- Polite bump referencing the 1-screen redesign offer.
+- Polite, human bump referencing the 1-screen redesign offer. No em-dashes.

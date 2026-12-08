@@ -17,6 +17,7 @@ from pathlib import Path
 from send_outreach import (
     ALREADY_CONTACTED_STATUSES,
     build_message,
+    find_blocked_copy,
     load_env,
     normalize,
 )
@@ -51,6 +52,47 @@ def load_sent_log() -> dict[str, dict[str, str]]:
 
 def save_sent_log(data: dict[str, dict[str, str]]) -> None:
     SENT_LOG_PATH.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+
+def sync_local_csv_row(
+    play_store_url: str,
+    email: str,
+    status: str,
+    subject: str,
+    body: str,
+    sent_by: str,
+    sent_at: str,
+) -> None:
+    """Update matching row in local TRACKER_CSV when an email is sent/resent/followed up."""
+    local_csv = Path(os.environ.get("TRACKER_CSV", "leads-tracker.csv"))
+    if not local_csv.exists():
+        return
+    with local_csv.open("r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        fieldnames = reader.fieldnames or []
+        rows = list(reader)
+
+    target_url = normalize(play_store_url)
+    target_email = normalize(email)
+    updated = False
+    for row in rows:
+        if (target_url and normalize(row.get("Play_Store_URL")) == target_url) or (
+            target_email and normalize(row.get("Contact_Email")) == target_email
+        ):
+            row["Status"] = status
+            row["Email_Subject"] = subject
+            row["Email_Body"] = body
+            if "Sent_By" in fieldnames:
+                row["Sent_By"] = sent_by
+            if "Sent_At" in fieldnames:
+                row["Sent_At"] = sent_at
+            updated = True
+
+    if updated and fieldnames:
+        with local_csv.open("w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(rows)
 
 
 def fetch_sheet_rows() -> tuple[list[dict[str, str]], list[str], str]:
@@ -106,7 +148,7 @@ def enrich_rows(rows: list[dict[str, str]]) -> dict:
         e = normalize(row.get("Contact_Email"))
         key = f"{u}|{e}"
         if key in sent_log:
-            row["Status"] = "Sent"
+            row["Status"] = sent_log[key].get("status", "Sent")
             row["Sent_By"] = sent_log[key].get("sent_by", row.get("Sent_By", ""))
             row["Sent_At"] = sent_log[key].get("sent_at", row.get("Sent_At", ""))
         if normalize(row.get("Status")) in ALREADY_CONTACTED_STATUSES:
@@ -279,15 +321,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_json(HTTPStatus.OK if ok else HTTPStatus.BAD_GATEWAY, result)
             return
 
-        if path == "/api/update-email":
-            row_number = str(req_data.get("row_number", "")).strip()
-            ok, result = post_webhook({
-                "action": "update_status",
-                "row_number": row_number,
-                "email_subject": str(req_data.get("email_subject", "")).strip(),
-                "email_body": str(req_data.get("email_body", "")).strip(),
-            })
-            self.send_json(HTTPStatus.OK if ok else HTTPStatus.BAD_GATEWAY, result)
+        mode = str(req_data.get("mode", "send")).strip().lower()
+        if mode not in {"send", "resend", "followup"}:
+            self.send_json(HTTPStatus.BAD_REQUEST, {"error": f"Invalid send mode: {mode}"})
             return
 
         row_number = str(req_data.get("row_number", "")).strip()
@@ -298,11 +334,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if not target:
             self.send_json(HTTPStatus.NOT_FOUND, {"error": "Lead row not found in sheet"})
             return
-        if normalize(target.get("Status")) != "approved":
-            self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Only rows with Status = Approved can be sent."})
-            return
-        if target.get("_already_contacted"):
-            self.send_json(HTTPStatus.CONFLICT, {"error": "Duplicate protection: this app or email was already contacted."})
+        current_status = normalize(target.get("Status"))
+        if mode == "send":
+            if current_status in {"sent", "followed up", "replied", "handed to bd"}:
+                self.send_json(HTTPStatus.CONFLICT, {"error": "Already sent. Use Resend Email or Send Follow-Up."})
+                return
+            if target.get("_already_contacted"):
+                self.send_json(HTTPStatus.CONFLICT, {"error": "Duplicate protection: this app or email was already contacted."})
+                return
+        elif current_status not in {"sent", "followed up"} and not target.get("Sent_At"):
+            self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Send the initial email before resending or following up."})
             return
 
         email = target.get("Contact_Email", "").strip()
@@ -310,6 +351,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         body = (req_data.get("email_body") or target.get("Email_Body") or "").strip()
         if not email or normalize(email) == "not found" or not subject or not body:
             self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Missing Contact_Email, Email_Subject, or Email_Body."})
+            return
+        if blocked := find_blocked_copy(subject, body):
+            self.send_json(HTTPStatus.BAD_REQUEST, {"error": f"Blocked copy ({', '.join(blocked)}). Remove em-dashes and vanity stats before sending."})
             return
         target["Email_Subject"] = subject
         target["Email_Body"] = body
@@ -336,22 +380,24 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_json(HTTPStatus.BAD_GATEWAY, {"error": f"SMTP send failed: {exc}"})
             return
 
+        new_status = "Followed Up" if mode == "followup" else "Sent"
         now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         sent_log = load_sent_log()
         key = f"{normalize(target.get('Play_Store_URL'))}|{normalize(email)}"
-        sent_log[key] = {"sent_by": from_email, "sent_at": now_iso}
+        sent_log[key] = {"status": new_status, "sent_by": from_email, "sent_at": now_iso}
         save_sent_log(sent_log)
+        sync_local_csv_row(target.get("Play_Store_URL", ""), email, new_status, subject, body, from_email, now_iso)
         post_webhook({
             "action": "update_status",
             "row_number": row_number,
-            "status": "Sent",
+            "status": new_status,
             "email_subject": subject,
             "email_body": body,
             "sent_by": from_email,
             "sent_at": now_iso,
         })
 
-        self.send_json(HTTPStatus.OK, {"ok": True, "sent_to": email, "sent_at": now_iso})
+        self.send_json(HTTPStatus.OK, {"ok": True, "status": new_status, "sent_to": email, "sent_at": now_iso})
 
 
 def main() -> int:
