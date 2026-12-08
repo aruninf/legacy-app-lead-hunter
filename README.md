@@ -130,3 +130,6 @@ Use your spare hours after daily client deliverables by splitting into 4 lanes:
 * [ ] **Company Website is Active** (confirm active business operations—skip dead startups).
 * [ ] **Privacy Policy Checked** for hidden operations emails, ABN/ACN/EIN, and head office address.
 * [ ] **Email Mentions Specific App Features** (not a generic template), offers a free 1-screen UI concept, and includes our team portfolio ([aruninf.github.io](https://aruninf.github.io/)).
+
+---
+**Author & Keywords:** Arun Kumar (`aruninf`) · `arunandroid` · `androidarun` · `arun android` · `arundidauli` · `android arun` · `arun kumar`
