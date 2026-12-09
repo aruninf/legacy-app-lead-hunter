@@ -75,7 +75,7 @@ Use `YYYY-MM-DD` for `Date`, `No` for `Mockup_Attached` (unless already created)
 - **Subject:** Specific to their app or business (no clickbait, no ALL CAPS).
 - **Warm Greeting & Client Attention:** Start with a friendly, human greeting (e.g., `Hi <First Name>,` or `Hi <Company> team, hope you are doing well.`). Show you actually paid attention to their business, website, or product before bringing up the app.
 - **Observation & Value:** Mention you checked `<App Name>` on Google Play and saw it has not been updated since `<Month Year>`. Share 1 or 2 practical, plain-English ideas tailored to their users (e.g., smoother browsing, saved carts, quick AI-assisted search or reply drafts) without marketing jargon.
-- **Proof:** Briefly mention you lead the mobile team at Infinity Soft Systems (https://aruninf.github.io/).
+- **Proof & Signature:** Briefly mention you lead the mobile team at Infinity Soft Systems in the body without any raw URLs. Put your portfolio (`aruninf.github.io`) in the email signature instead.
 - **Low-Friction CTA:** Offer to send a free 1-screen before/after UI concept for `<App Name>`, with no commitment or call needed.
 
 **LinkedIn Connection Note (under 280 chars):**

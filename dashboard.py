@@ -128,8 +128,26 @@ def fetch_sheet_rows() -> tuple[list[dict[str, str]], list[str], str]:
     return rows, columns, source
 
 
+def load_local_csv_index() -> dict[str, dict[str, str]]:
+    """Index local TRACKER_CSV rows by Play_Store_URL and Contact_Email."""
+    local_csv = Path(os.environ.get("TRACKER_CSV", "leads-tracker.csv"))
+    index: dict[str, dict[str, str]] = {}
+    if not local_csv.exists():
+        return index
+    with local_csv.open("r", encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            u = normalize(row.get("Play_Store_URL"))
+            e = normalize(row.get("Contact_Email"))
+            if u:
+                index[f"url:{u}"] = row
+            if e and e != "not found":
+                index[f"email:{e}"] = row
+    return index
+
+
 def enrich_rows(rows: list[dict[str, str]]) -> dict:
     sent_log = load_sent_log()
+    local_index = load_local_csv_index()
     url_counts: dict[str, int] = {}
     email_counts: dict[str, int] = {}
 
@@ -146,6 +164,11 @@ def enrich_rows(rows: list[dict[str, str]]) -> dict:
     for row in rows:
         u = normalize(row.get("Play_Store_URL"))
         e = normalize(row.get("Contact_Email"))
+        local_match = local_index.get(f"url:{u}") or local_index.get(f"email:{e}")
+        if local_match:
+            for field in ("UI_AI_Pitch_Angle", "Email_Subject", "Email_Body"):
+                if not (row.get(field) or "").strip() and (local_match.get(field) or "").strip():
+                    row[field] = local_match[field].strip()
         key = f"{u}|{e}"
         if key in sent_log:
             row["Status"] = sent_log[key].get("status", "Sent")
@@ -295,6 +318,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json(HTTPStatus.BAD_REQUEST, {"error": "No rows in local CSV to sync"})
                 return
             ok, result = post_webhook({"action": "append_leads", "rows": local_rows})
+            if ok:
+                sheet_rows, _, _ = fetch_sheet_rows()
+                local_index = load_local_csv_index()
+                for srow in sheet_rows:
+                    if normalize(srow.get("Status")) not in {"drafted", "mockup ready", ""}:
+                        continue
+                    u = normalize(srow.get("Play_Store_URL"))
+                    e = normalize(srow.get("Contact_Email"))
+                    lrow = local_index.get(f"url:{u}") or local_index.get(f"email:{e}")
+                    if not lrow:
+                        continue
+                    lsub = (lrow.get("Email_Subject") or "").strip()
+                    lbody = (lrow.get("Email_Body") or "").strip()
+                    if lsub and lbody and (lsub != (srow.get("Email_Subject") or "").strip() or lbody != (srow.get("Email_Body") or "").strip()):
+                        post_webhook({
+                            "action": "update_status",
+                            "row_number": srow.get("_row_number", ""),
+                            "email_subject": lsub,
+                            "email_body": lbody,
+                        })
             self.send_json(HTTPStatus.OK if ok else HTTPStatus.BAD_GATEWAY, result)
             return
 
